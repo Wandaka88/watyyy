@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>System Glitch</title>
+
+<style>
+body {
+    margin: 0;
+    background: black;
+    color: red;
+    font-family: monospace;
+    text-align: center;
+    overflow: hidden;
+}
+
+.glitch {
+    font-size: 50px;
+    animation: flicker 0.2s infinite;
+}
+
+.count {
+    font-size: 100px;
+    margin-top: 20px;
+}
+
+@keyframes flicker {
+    0% { opacity: 1; }
+    50% { opacity: 0.3; }
+    100% { opacity: 1; }
+}
+
+.static {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: url('https://media.giphy.com/media/oEI9uBYSzLpBK/giphy.gif');
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.shake {
+    animation: shake 0.1s infinite;
+}
+
+@keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+#status {
+    font-size: 20px;
+    color: #ff3333;
+    text-transform: uppercase;
+    margin-top: 10px;
+    height: 30px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="static"></div>
+
+<h1 class="glitch">⚠ SYSTEM CRITICAL FAILURE ⚠</h1>
+<p id="main-msg">Hardware intrusion detected. Security protocols bypassed.</p>
+<div id="status">INITIATING DATA WIPE...</div>
+
+<div class="count" id="count">15</div>
+<h2 style="color: white; margin-top: 20px;">DEVICE POWER OFF IN PROGRESS</h2>
+
+<script>
+let count = 15;
+const messages = [
+    "BREACHING FIREWALL...",
+    "ACCESSING PRIVATE DATA...",
+    "CORRUPTING BOOT SECTOR...",
+    "UPLOADING BROWSER HISTORY...",
+    "ENCRYPTING LOCAL FILES...",
+    "OVERHEATING CPU...",
+    "DELETING SYSTEM32...",
+    "DEVICE POWER OFF INITIATED..."
+];
+
+function beep(freq = 800){
+    let ctx = new (window.AudioContext || window.webkitAudioContext)();
+    let osc = ctx.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(freq, ctx.currentTime);
+    osc.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.15);
+}
+
+let interval = setInterval(() => {
+    count--;
+    document.getElementById("count").innerText = count;
+    
+    // Change status message
+    if (count % 2 === 0) {
+        document.getElementById("status").innerText = messages[Math.floor(Math.random() * messages.length)];
+    }
+
+    // Intensify effects
+    if (count <= 5) {
+        document.body.classList.add("shake");
+        beep(200 + (count * 100)); // Lower, scarier frequency
+    } else {
+        beep(800);
+    }
+
+    document.body.style.background = count % 2 === 0 ? "black" : "#400000";
+
+    if(count === 0){
+        clearInterval(interval);
+        document.body.classList.remove("shake");
+        document.body.style.background = "black";
+        
+        setTimeout(() => {
+            document.body.innerHTML = `
+            <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:100vh;">
+                <h1 style="color:white; font-size:60px; margin-bottom: 0;">😂 RELAX!</h1>
+                <p style="color:#aaa; font-size: 18px;">It's just a prank. Your device is 100% safe.</p>
+                <button onclick="location.reload()" style="background:none; border: 1px solid #444; color: #555; padding: 10px 20px; cursor: pointer; margin-top: 20px;">Restart Prank</button>
+            </div>
+            `;
+        }, 1000);
+    }
+}, 1000);
+</script>
+
+</body>
+</html>
